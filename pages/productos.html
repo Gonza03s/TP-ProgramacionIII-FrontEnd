@@ -10,24 +10,19 @@
   </head>
   <body>
 
-    <header>
-      <div class="header-container">
-
-        <div class="logo-container">
-          <img src="../assets/img/logo.png" alt="logo-farmacia">
+    <header class="top-app-bar">
+      <div class="top-app-bar-inner">
+        <div class="brand" aria-label="FarmaVida inicio">
+          <img src="../assets/img/logo.png" alt="FarmaVida" class="brand-logo" />
         </div>
 
-        <div class="nav-container">
-            <nav>
-                <ul>
-                    <li><a href="carrito.html">Carrito</a></li>
-                </ul>
-            </nav>
-        </div>
-
+        <nav class="top-app-bar-nav" aria-label="Navegación principal">
+          <a href="carrito.html" class="nav-action-btn">
+            Carrito
+          </a>
+        </nav>
       </div>
     </header>
-
 
     <main>
         <section class="section-products">
@@ -36,6 +31,16 @@
         </section>
     </main>
 
+    <div id="modal" class="modal" hidden>
+      <div class="modal-content">
+        <h3 id="modal-titulo"></h3>
+        <p id="modal-mensaje"></p>
+        <div class="modal-acciones">
+          <button id="modal-cancelar">Cancelar</button>
+          <button id="modal-confirmar">Aceptar</button>
+        </div>
+      </div>
+    </div>
 
   </body>
 </html>

@@ -1,4 +1,3 @@
-
 const cuerpoTabla = document.getElementById("cuerpo-tabla");
 const MontoHtml = document.getElementById("montoTotal");
 
@@ -9,45 +8,128 @@ let nombreUsuario = sessionStorage.getItem("nombreUsuario");
 let carrito = JSON.parse(localStorage.getItem("carrito")) || []; 
 const URL_BASE = "http://localhost:25565";
 
+const modal = document.getElementById("modal");
+const modalTitulo = document.getElementById("modal-titulo");
+const modalMensaje = document.getElementById("modal-mensaje");
+const btnModalConfirmar = document.getElementById("modal-confirmar");
+const btnModalCancelar = document.getElementById("modal-cancelar");
+let timeoutModal;
+
+
+const mostrarAviso = (titulo, mensaje, ms = 1300) => {
+  modalTitulo.textContent = titulo;
+  modalMensaje.textContent = mensaje;
+  modal.hidden = false;
+
+  btnModalConfirmar.hidden=true;
+  btnModalCancelar.hidden=true;
+
+  clearTimeout(timeoutModal); // si se dispara otro aviso antes de que cierre el anterior
+  timeoutModal = setTimeout(() => modal.hidden = true, ms);
+}
+
+const confirmarModal = (titulo, mensaje, callback) => {
+  
+  clearTimeout(timeoutModal);
+
+  modalTitulo.textContent = titulo;
+  modalMensaje.textContent = mensaje;
+  modal.hidden = false;
+
+  btnModalConfirmar.hidden=false;
+  btnModalCancelar.hidden=false;
+
+  btnModalConfirmar.onclick = () => { modal.hidden = true; callback(); };
+  btnModalCancelar.onclick = () => modal.hidden = true;
+};
+
+
 
 const renderizarCarrito = () => {
-
-    let total = 0;
-    let subtotal = 0;
-    let html="";
-
-    if(carrito.length === 0){
-        return mostrarMensaje("No hay productos");
-    }
     
-    carrito.forEach(prod =>{
-        subtotal = prod.cantidad * prod.price
-        total += prod.cantidad * prod.price;
-        html += `
-            <tr>
-                <td> <span data-id="${prod.id}" class="table-btn-eliminar"> X </span> </td>
-                <td><img src="${prod.image}" class="img-product-table" alt="${prod.name}"></td>
-                <td>${prod.name}</td>
-                <td>${prod.price}</td>
-                <td>
-                    <input data-id="${prod.id}" type="number" name="" class="input-cantidad" value="${prod.cantidad}" min="1">
-                </td>
-                <td>${subtotal.toFixed(2)}</td>
-            </tr>
-        
-        `;
-    })
+  let total = 0;
+  let subtotal = 0;
+  let html = "";
 
-    cuerpoTabla.innerHTML = html;
-    MontoHtml.innerHTML = `<p>${total.toFixed(2)}</p>`
+  if (carrito.length === 0) {
+    return mostrarMensaje("No hay productos en el carrito.");
+  }
 
-    const btnEliminar = document.querySelectorAll(".table-btn-eliminar");
-    btnEliminar.forEach(btn=> btn.addEventListener("click", e=> eliminarProducto(e) ) );
+  carrito.forEach((prod) => {
+    subtotal = prod.cantidad * prod.price;
+    total += subtotal;
 
-    const inputsCantidad = document.querySelectorAll(".input-cantidad");
-    inputsCantidad.forEach(btn=> btn.addEventListener("change", e=> cambiarCantidad(e) ) );
+    const unitarioFmt = Number(prod.price).toLocaleString("es-AR", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+    const subtotalFmt = Number(subtotal).toLocaleString("es-AR", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
 
-}
+    html += `
+    <article class="carrito-item-card">
+        <div class="carrito-item-img">
+            <img src="${prod.image}" alt="${prod.name}">
+        </div>
+
+        <div class="carrito-item-info">
+            <h4>${prod.name}</h4>
+            <p class="carrito-item-unit">Unitario: $${unitarioFmt}</p>
+        </div>
+
+        <div class="carrito-item-actions">
+        <div class="carrito-item-controls">
+            <label for="cant-${prod.id}">Cant.</label>
+            <input
+            id="cant-${prod.id}"
+            data-id="${prod.id}"
+            type="number"
+            class="input-cantidad"
+            value="${prod.cantidad}"
+            min="1">
+        </div>
+
+        <p class="carrito-item-subtotal">$${subtotalFmt}</p>
+
+        <button
+            type="button"
+            data-id="${prod.id}"
+            class="table-btn-eliminar carrito-item-remove"
+            aria-label="Eliminar ${prod.name}">Eliminar
+        </button>
+        </div>
+    </article>
+    `;
+  });
+
+  cuerpoTabla.innerHTML = html;
+
+  const totalFmt = Number(total).toLocaleString("es-AR", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+
+  MontoHtml.innerHTML = `<p>$${totalFmt}</p>`;
+
+  const btnEliminar = document.querySelectorAll(".table-btn-eliminar");
+  btnEliminar.forEach((btn) =>
+    btn.addEventListener("click", (e) => confirmarModal("Eliminar",`Desea eliminar el producto?`, ()=> eliminarProducto(e)))
+  );
+
+  const inputsCantidad = document.querySelectorAll(".input-cantidad");
+  inputsCantidad.forEach((input) =>
+    input.addEventListener("change", (e) => cambiarCantidad(e))
+  );
+};
+
+
+const mostrarMensaje = (mensaje) => {
+  cuerpoTabla.innerHTML = `<p class="mensaje-vacio">${mensaje}</p>`;
+  MontoHtml.innerHTML = `<p>$0,00</p>`;
+};
+
 
 const cambiarCantidad=(event)=>{
 
@@ -79,7 +161,7 @@ const eliminarProducto = (event) =>{
     const idProd = Number(event.target.getAttribute("data-id"));
 
     console.log("antes carrito",carrito);
-    
+
     carrito = carrito.filter(prod => prod.id !== idProd); // al no ser diferentes no guarda el prodx
 
     console.log("despues carrito",carrito);
@@ -90,13 +172,6 @@ const eliminarProducto = (event) =>{
     // tomar el id, mediante filter sacar el prod, guardar en storage y actualizar vista
 }
 
-const mostrarMensaje=(mensaje)=>{
-    cuerpoTabla.innerHTML = `
-    <div class="mensaje-container-carrito">
-        <p class="mensaje-tabla">${mensaje}</p>
-    </div>
-    `;
-}
 
 const guardarEnStorage=(nombre,valor)=>{
     localStorage.setItem(nombre, JSON.stringify(valor));
@@ -104,8 +179,8 @@ const guardarEnStorage=(nombre,valor)=>{
 
 
 const registrarBotones=()=>{
-    btnTicket.addEventListener("click", () => imprimirTicket());
-    btnExcel.addEventListener("click", () => exportarExcel());
+    btnTicket.addEventListener("click", () => confirmarModal("Imprimir Ticket","Desea imprimir la factura?", imprimirTicket ) );
+    btnExcel.addEventListener("click", () => confirmarModal("Exportar a Excel","Desea exportar la lista de productos a excel?", exportarExcel ));
 }
 
 
@@ -136,10 +211,9 @@ const imprimirTicket=()=>{
         y += 10;
     })
 
-    const precioTotal = carrito.reduce((acumulador,producto)=> acumulador + parseInt(producto.price),0)
+    const precioTotal = carrito.reduce((acumulador, producto) => acumulador + (Number(producto.price) * Number(producto.cantidad || 1)),0);
 
     y += 10 //separar producto del total
-
 
     doc.text(`TOTAL: $${precioTotal}`, 20, y);
     const fecha = new Date();
@@ -150,6 +224,8 @@ const imprimirTicket=()=>{
     //registrar una venta
     registrarVenta(precioTotal, idProducts);
 }
+
+const esperar = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 
 const registrarVenta = async (precioTotal, idProductos)=>{
@@ -192,28 +268,31 @@ const registrarVenta = async (precioTotal, idProductos)=>{
         const result = await response.json();
 
         if(response.ok){
-
+            const duracionAviso = 6000;
+            
             console.log("datos enviados: ", result.message);
-            alert(`Venta registrada: ${result.message}`);
 
             //una vez concretada la venta es redirige al login, destruyendo la session del user
-            sessionStorage.removeItem(nombreUsuario);
-            window.location.href="../index.html";  
+            sessionStorage.removeItem("nombreUsuario");
+            localStorage.removeItem("carrito");
+            
+            mostrarAviso("Venta Registrada",`${result.message} Registrada exitosamente`,duracionAviso);
+            
+            await esperar(duracionAviso);
+            window.location.href = "../index.html";
 
         }
         else{
             console.log("Error en la venta: ", result.message);
-            alert("Error en la venta: ", result.message)
+            mostrarAviso("Error en la venta",`${result.message}`);
         }
-
+        
     } catch (error) {
         console.log("Error al mandarle datos al back", error);
-        alert("error en el envio de la solicitud")
+        mostrarAviso("error en el envio de la solicitud",`error`);
     }
 
-
 }
-
 
 
 const init=()=>{

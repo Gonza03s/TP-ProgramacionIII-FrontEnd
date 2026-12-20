@@ -5,7 +5,28 @@ const URL_BASE = "http://localhost:25565/api/products";
 
 const carrito = JSON.parse( localStorage.getItem("carrito")) || [];
 
+const modal = document.getElementById("modal");
+const modalTitulo = document.getElementById("modal-titulo");
+const modalMensaje = document.getElementById("modal-mensaje");
+const btnModalConfirmar = document.getElementById("modal-confirmar");
+const btnModalCancelar = document.getElementById("modal-cancelar");
+let timeoutModal;
+
+const mostrarAviso = (titulo, mensaje, ms = 1400) => {
+  modalTitulo.textContent = titulo;
+  modalMensaje.textContent = mensaje;
+  modal.hidden = false;
+
+  btnModalConfirmar.hidden=true;
+  btnModalCancelar.hidden=true;
+
+  clearTimeout(timeoutModal); // si se dispara otro aviso antes de que cierre el anterior
+  timeoutModal = setTimeout(() => modal.hidden = true, ms);
+}
+
+
 // mediante localStorage comunicacion de productos y carrito
+
 
 const validarSesion=()=>{
     let nombreUsuario = sessionStorage.getItem("nombreUsuario");
@@ -37,36 +58,41 @@ const obtenerProductos = async () => {
     
 }
 
-const renderizarProductos=(arrProductos)=>{
+const renderizarProductos = (arrProductos) => {
+  let html = "";
 
-    let html = "";
+  arrProductos.forEach((prod) => {
+    const precioFormateado = Number(prod.price).toLocaleString("es-AR");
 
-    arrProductos.forEach(prod => {
-        html += `
+    html += `
+      <article class="card-producto">
+        <div class="img-product-container">
+          <img class="img-product" src="${prod.image}" alt="${prod.name}">
+        </div>
 
-            <div class="card-producto">
+        <div class="card-body">
+          <div class="card-text">
+            <h4>${prod.name}</h4>
+            <p class="card-price">$${precioFormateado}</p>
+          </div>
 
-                <div class="img-product-container">
-                    <img class="img-product" src="${prod.image}" alt="${prod.name}">
-                </div>
+          <div class="btn-container">
+            <button type="button" data-id="${prod.id}" class="btn-agregar">
+              Agregar al carrito
+            </button>
+          </div>
+        </div>
+      </article>
+    `;
+  });
 
-                <div class="card-text">
-                    <h4>${prod.name}</h4>
-                    <p class="card-price">$${prod.price}</p>
-                </div>
+  contenedorProductos.innerHTML = html;
 
-                <div class="btn-container">
-                    <button data-id="${prod.id}" class="btn-agregar">Agregar</button>
-                </div>
-            </div>
-        `;    
-    });
-
-    contenedorProductos.innerHTML = html;
-
-    const btnAgregar = document.querySelectorAll(".btn-agregar");
-    btnAgregar.forEach(btn=> btn.addEventListener("click",e => agregarProducto(e)))
-}
+  const btnAgregar = document.querySelectorAll(".btn-agregar");
+  btnAgregar.forEach((btn) =>
+    btn.addEventListener("click", (e) => agregarProducto(e))
+  );
+};
 
 const agregarProducto = (event)=>{
 
@@ -83,8 +109,8 @@ const agregarProducto = (event)=>{
         existeProductoEnCarrito.cantidad += 1;
     }
 
+    mostrarAviso("Producto Agregado",`${productoEncontrado.name} agregado exitosamente`);
     guardarEnStorage("carrito",carrito);
-    alert("Producto agregado con exito")
 }
 
 const guardarEnStorage=(nombre,valor)=>{
