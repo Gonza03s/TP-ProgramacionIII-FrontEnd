@@ -4,6 +4,11 @@ const contenedorProductos = document.getElementById("contenedor-productos");
 const URL_BASE = "http://localhost:25565/api/products";
 
 const carrito = JSON.parse( localStorage.getItem("carrito")) || [];
+const btnCarrito = document.querySelector(".nav-action-btn");
+const inputBusqueda = document.getElementById("input-busqueda");
+const selectPrecio = document.getElementById("ordenarPrecio");
+const bienvenidaUser = document.getElementById("bienvenida");
+
 
 const modal = document.getElementById("modal");
 const modalTitulo = document.getElementById("modal-titulo");
@@ -59,6 +64,16 @@ const obtenerProductos = async () => {
 }
 
 const renderizarProductos = (arrProductos) => {
+
+  if (!arrProductos || arrProductos.length === 0) {
+    contenedorProductos.innerHTML = `
+      <div class="mensaje-vacio">
+        No se encontraron productos con ese criterio.
+      </div>
+    `;
+    return
+  }
+
   let html = "";
 
   arrProductos.forEach((prod) => {
@@ -109,6 +124,7 @@ const agregarProducto = (event)=>{
         existeProductoEnCarrito.cantidad += 1;
     }
 
+    btnCarrito.innerHTML = `Carrito (${carrito.length})`;
     mostrarAviso("Producto Agregado",`${productoEncontrado.name} agregado exitosamente`);
     guardarEnStorage("carrito",carrito);
 }
@@ -118,10 +134,50 @@ const guardarEnStorage=(nombre,valor)=>{
 }
 
 
+const capturarEventos = () => {
+  inputBusqueda.addEventListener("input", () => renderizarProductos(obtenerProductosVisibles()) );
+  selectPrecio.addEventListener("change", () => renderizarProductos(obtenerProductosVisibles()) );
+};
+
+
+const buscarProductoPorNombre = (texto) => {
+  
+  const textoNormalizado = (texto || "").toLowerCase().trim();
+
+  if(!textoNormalizado){
+    return productosGlobal
+  }
+  
+  return productosGlobal.filter(prod => (prod.name || "").toLowerCase().trim().includes(textoNormalizado));
+};
+
+const ordenarPorPrecio=(listaProductos,criterio)=>{
+
+  let copiaProductos = [...listaProductos];
+
+  if (criterio === "menor") {
+    copiaProductos.sort((a,b) => a.price - b.price);
+  }
+  else{
+    copiaProductos.sort((a,b) => b.price - a.price);
+  }
+
+  return copiaProductos;
+}
+
+const obtenerProductosVisibles = () =>{
+  const productosFiltrados = buscarProductoPorNombre(inputBusqueda.value);
+
+  return ordenarPorPrecio(productosFiltrados, selectPrecio.value);
+}
+
 
 const init = () =>{
-    validarSesion();
-    obtenerProductos();
+
+  validarSesion();
+  obtenerProductos();
+  capturarEventos();
+
 }
 
 init()

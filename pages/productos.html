@@ -25,6 +25,34 @@
     </header>
 
     <main>
+      <section>
+
+        <div class="funcionalidades-container">
+
+          <div class="input-busqueda-container">
+
+          <input
+            type="search"
+            id="input-busqueda"
+            class="input-busqueda"
+            placeholder="Buscar por nombre..."
+            autocomplete="off"
+          />
+        
+          </div>
+
+          <div class="select-container">
+            <select id="ordenarPrecio" name="ordenarPrecio">
+              <option value="" disabled selected>Ordenar por</option>
+              <option value="menor">Menor precio</option>
+              <option value="mayor">Mayor precio</option>
+            </select>
+          </div>
+        
+        </div>
+
+      </section>
+
         <section class="section-products">
             <h1>Lista Productos</h1>
             <div id="contenedor-productos"></div>
