@@ -9,25 +9,27 @@ const inputBusqueda = document.getElementById("input-busqueda");
 const selectPrecio = document.getElementById("ordenarPrecio");
 const bienvenidaUser = document.getElementById("bienvenida");
 
+const toastContainer = document.getElementById("toast-container");
+let timeoutToast;
 
-const modal = document.getElementById("modal");
-const modalTitulo = document.getElementById("modal-titulo");
-const modalMensaje = document.getElementById("modal-mensaje");
-const btnModalConfirmar = document.getElementById("modal-confirmar");
-const btnModalCancelar = document.getElementById("modal-cancelar");
-let timeoutModal;
+const mostrarToast = (titulo, mensaje, ms = 1600) => {
 
-const mostrarAviso = (titulo, mensaje, ms = 1000) => {
-  modalTitulo.textContent = titulo;
-  modalMensaje.textContent = mensaje;
-  modal.hidden = false;
+  if (!toastContainer) return;
 
-  btnModalConfirmar.hidden=true;
-  btnModalCancelar.hidden=true;
+  clearTimeout(timeoutToast);
 
-  clearTimeout(timeoutModal); // si se dispara otro aviso antes de que cierre el anterior
-  timeoutModal = setTimeout(() => modal.hidden = true, ms);
-}
+  toastContainer.innerHTML = `
+    <div class="toast-aviso" role="status">
+      <span class="toast-titulo">${titulo}</span>
+      <span class="toast-mensaje">${mensaje}</span>
+    </div>
+  `;
+
+  timeoutToast = setTimeout(() => {
+    toastContainer.innerHTML = "";
+  }, ms);
+};
+
 
 // mediante localStorage comunicacion de productos y carrito
 
@@ -124,7 +126,7 @@ const agregarProducto = (event)=>{
     }
 
     btnCarrito.innerHTML = `Carrito (${carrito.length})`;
-    mostrarAviso("Producto Agregado",`${productoEncontrado.name} agregado exitosamente`);
+    mostrarToast("Producto Agregado",`${productoEncontrado.name} agregado exitosamente`);
     guardarEnStorage("carrito",carrito);
 }
 
