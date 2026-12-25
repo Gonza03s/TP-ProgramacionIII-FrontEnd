@@ -15,33 +15,67 @@ const modalMensaje = document.getElementById("modal-mensaje");
 const btnModalConfirmar = document.getElementById("modal-confirmar");
 const btnModalCancelar = document.getElementById("modal-cancelar");
 let timeoutModal;
+let timeoutCierre;
 
+
+const cerrarModal = (alTerminar) => {
+    
+    clearTimeout(timeoutModal);
+    clearTimeout(timeoutCierre);
+
+    if (!modal || modal.hidden) {
+        alTerminar?.();
+        return;
+    }
+
+    modal.classList.add("is-closing");
+
+    timeoutCierre = setTimeout(() => {
+        modal.classList.remove("is-closing");
+        modal.hidden = true;
+        alTerminar?.();
+    }, 180);
+};
+
+const abrirModalBase = (titulo, mensaje) => {
+    clearTimeout(timeoutModal);
+    clearTimeout(timeoutCierre);
+
+    modal.classList.remove("is-closing");
+    modalTitulo.textContent = titulo;
+    modalMensaje.textContent = mensaje;
+    modal.hidden = false;
+};
 
 const mostrarAviso = (titulo, mensaje, ms = 1300) => {
-  modalTitulo.textContent = titulo;
-  modalMensaje.textContent = mensaje;
-  modal.hidden = false;
+    abrirModalBase(titulo, mensaje);
 
-  btnModalConfirmar.hidden=true;
-  btnModalCancelar.hidden=true;
+    btnModalConfirmar.hidden = true;
+    btnModalCancelar.hidden = true;
 
-  clearTimeout(timeoutModal); // si se dispara otro aviso antes de que cierre el anterior
-  timeoutModal = setTimeout(() => modal.hidden = true, ms);
-}
+    timeoutModal = setTimeout(() => {
+        cerrarModal();
+    }, ms);
+};
 
-const confirmarModal = (titulo, mensaje, callback) => {
-  
-  clearTimeout(timeoutModal);
+const confirmarModal = ( titulo, mensaje, callback, textoConfirmar = "Aceptar", textoCancelar = "Cancelar") => {
 
-  modalTitulo.textContent = titulo;
-  modalMensaje.textContent = mensaje;
-  modal.hidden = false;
+    abrirModalBase(titulo, mensaje);
 
-  btnModalConfirmar.hidden=false;
-  btnModalCancelar.hidden=false;
+    btnModalConfirmar.textContent = textoConfirmar;
+    btnModalCancelar.textContent = textoCancelar;
+    btnModalConfirmar.hidden = false;
+    btnModalCancelar.hidden = false;
 
-  btnModalConfirmar.onclick = () => { modal.hidden = true; callback(); };
-  btnModalCancelar.onclick = () => modal.hidden = true;
+    btnModalConfirmar.onclick = () => {
+        cerrarModal(() => {
+            callback?.();
+        });
+    };
+
+    btnModalCancelar.onclick = () => {
+        cerrarModal();
+    };
 };
 
 
@@ -181,16 +215,15 @@ const guardarEnStorage=(nombre,valor)=>{
 
 const registrarBotones=()=>{
 
-    btnTicket.addEventListener("click", () => confirmarModal("Imprimir Ticket","Desea imprimir la factura?", imprimirTicket ) );
-    btnExcel.addEventListener("click", () => confirmarModal("Exportar a Excel","Desea exportar la lista de productos a excel?", exportarExcel ));
-
+    btnTicket.addEventListener("click", () => confirmarModal("Imprimir Ticket","¿Desea imprimir la factura?", imprimirTicket ) );
+    btnExcel.addEventListener("click", () => confirmarModal("Exportar a Excel","¿Desea exportar la lista de productos a Excel?", exportarExcel ));
     btnVaciarCarrito.addEventListener("click", solicitarVaciarCarrito)
 }
 
 const solicitarVaciarCarrito = () => {
 
     if(carrito.length === 0){
-        mostrarAviso("Carrito vacío", "No hay productos para eliminar",2200);
+        mostrarAviso("Carrito vacío", "No hay productos para eliminar",2000);
         return;
     }
 
@@ -202,7 +235,7 @@ const vaciarCarrito = () => {
     carrito.length = 0;
     guardarEnStorage("carrito",carrito);
     renderizarCarrito();
-    mostrarAviso("Carrito vaciado", "Se eliminaron todos los productos del carrito",2200);
+    mostrarAviso("Carrito vaciado", "Se eliminaron todos los productos del carrito",2000);
 }
 
 

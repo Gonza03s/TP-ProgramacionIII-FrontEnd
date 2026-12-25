@@ -11,12 +11,27 @@ const bienvenidaUser = document.getElementById("bienvenida");
 
 const toastContainer = document.getElementById("toast-container");
 let timeoutToast;
+let timeoutCierreToast;
+
+const ocultarToastSuave = () => {
+  clearTimeout(timeoutToast);
+  clearTimeout(timeoutCierreToast);
+
+  const toastActual = toastContainer?.querySelector(".toast-aviso");
+  if (!toastActual) return;
+
+  toastActual.classList.add("is-closing");
+
+  timeoutCierreToast = setTimeout(() => {
+    toastContainer.innerHTML = "";
+  }, 200);
+};
 
 const mostrarToast = (titulo, mensaje, ms = 1600) => {
-
   if (!toastContainer) return;
 
   clearTimeout(timeoutToast);
+  clearTimeout(timeoutCierreToast);
 
   toastContainer.innerHTML = `
     <div class="toast-aviso" role="status">
@@ -26,10 +41,9 @@ const mostrarToast = (titulo, mensaje, ms = 1600) => {
   `;
 
   timeoutToast = setTimeout(() => {
-    toastContainer.innerHTML = "";
+    ocultarToastSuave();
   }, ms);
 };
-
 
 // mediante localStorage comunicacion de productos y carrito
 
