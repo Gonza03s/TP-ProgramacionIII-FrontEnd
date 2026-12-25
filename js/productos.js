@@ -17,7 +17,7 @@ const btnModalConfirmar = document.getElementById("modal-confirmar");
 const btnModalCancelar = document.getElementById("modal-cancelar");
 let timeoutModal;
 
-const mostrarAviso = (titulo, mensaje, ms = 1400) => {
+const mostrarAviso = (titulo, mensaje, ms = 1000) => {
   modalTitulo.textContent = titulo;
   modalMensaje.textContent = mensaje;
   modal.hidden = false;
@@ -28,7 +28,6 @@ const mostrarAviso = (titulo, mensaje, ms = 1400) => {
   clearTimeout(timeoutModal); // si se dispara otro aviso antes de que cierre el anterior
   timeoutModal = setTimeout(() => modal.hidden = true, ms);
 }
-
 
 // mediante localStorage comunicacion de productos y carrito
 

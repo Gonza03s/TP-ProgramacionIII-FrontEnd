@@ -663,14 +663,14 @@ body {
   color: #156d3b;
 }
 
+
 .buttons-container {
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
 }
 
-#btn-ticket,
-#btn-excel {
+.buttons-container button {
   width: 100%;
   padding: 0.78rem 1.1rem;
   font-family: inherit;
@@ -681,26 +681,54 @@ body {
   transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
-#btn-ticket {
-  color: #ffffff;
-  background-color: #1e8e4e;
-  border: 1px solid #1e8e4e;
+.buttons-container button:focus-visible {
+  outline: 2px solid var(--accent-dark);
+  outline-offset: 2px;
 }
 
-#btn-ticket:hover {
-  background-color: #156d3b;
-  border-color: #156d3b;
+.buttons-container button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+#btn-ticket {
+  color: #ffffff;
+  background-color: var(--accent);
+  border: 1px solid var(--accent);
+}
+
+#btn-ticket:hover:not(:disabled) {
+  background-color: var(--accent-dark);
+  border-color: var(--accent-dark);
 }
 
 #btn-excel {
-  color: #156d3b;
-  background-color: #e3f3ea;
+  color: var(--accent-dark);
+  background-color: var(--surface-tint);
   border: 1px solid #c5e2d1;
 }
 
-#btn-excel:hover {
+#btn-excel:hover:not(:disabled) {
   background-color: #d0eadb;
 }
+
+#btn-vaciar-carrito {
+  color: #b91c1c;
+  background-color: transparent;
+  border: 1px solid #fecaca;
+}
+
+#btn-vaciar-carrito:hover:not(:disabled) {
+  background-color: #fee2e2;
+  border-color: #fca5a5;
+}
+
+#btn-vaciar-carrito:focus-visible {
+  outline-color: #b91c1c;
+}
+
+
+
 
 .mensaje-vacio {
   background-color: #ffffff;

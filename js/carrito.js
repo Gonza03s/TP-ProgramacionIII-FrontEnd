@@ -3,6 +3,7 @@ const MontoHtml = document.getElementById("montoTotal");
 
 const btnTicket = document.getElementById("btn-ticket");
 const btnExcel = document.getElementById("btn-excel");
+const btnVaciarCarrito = document.getElementById("btn-vaciar-carrito");
 
 let nombreUsuario = sessionStorage.getItem("nombreUsuario");
 let carrito = JSON.parse(localStorage.getItem("carrito")) || []; 
@@ -179,15 +180,35 @@ const guardarEnStorage=(nombre,valor)=>{
 
 
 const registrarBotones=()=>{
+
     btnTicket.addEventListener("click", () => confirmarModal("Imprimir Ticket","Desea imprimir la factura?", imprimirTicket ) );
     btnExcel.addEventListener("click", () => confirmarModal("Exportar a Excel","Desea exportar la lista de productos a excel?", exportarExcel ));
+
+    btnVaciarCarrito.addEventListener("click", solicitarVaciarCarrito)
+}
+
+const solicitarVaciarCarrito = () => {
+
+    if(carrito.length === 0){
+        mostrarAviso("Carrito vacío", "No hay productos para eliminar",2200);
+        return;
+    }
+
+    confirmarModal("Vaciar Carrito","¿Desea eliminar todos los productos del carrito?", vaciarCarrito);
+}
+
+const vaciarCarrito = () => {
+    //vaciar en memoria, refrescar storage y vista
+    carrito.length = 0;
+    guardarEnStorage("carrito",carrito);
+    renderizarCarrito();
+    mostrarAviso("Carrito vaciado", "Se eliminaron todos los productos del carrito",2200);
 }
 
 
 const exportarExcel = () => {
   window.location.href = `${URL_BASE}/export/products`;
 };
-
 
 const imprimirTicket=()=>{
 
