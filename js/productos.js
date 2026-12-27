@@ -8,6 +8,9 @@ const btnCarrito = document.querySelector(".nav-action-btn");
 const inputBusqueda = document.getElementById("input-busqueda");
 const selectPrecio = document.getElementById("ordenarPrecio");
 const bienvenidaUser = document.getElementById("bienvenida");
+const saludoContainer = document.getElementById("saludo-usuario");
+const nombreUsuarioContent = document.getElementById("nombre-usuario-sesion");
+const nombreUsuarioStorage = (sessionStorage.getItem("nombreUsuario") || "").trim();
 
 const toastContainer = document.getElementById("toast-container");
 let timeoutToast;
@@ -186,12 +189,26 @@ const obtenerProductosVisibles = () =>{
   return ordenarPorPrecio(productosFiltrados, selectPrecio.value);
 }
 
+const mostrarSaludoUsuario = () => {
+
+  if (!saludoContainer || !nombreUsuarioContent) return;
+
+  if (!nombreUsuarioStorage) {
+    saludoContainer.hidden = true;
+    return;
+  }
+
+  nombreUsuarioContent.textContent = nombreUsuarioStorage;
+  saludoContainer.hidden = false;
+};
+
 
 const init = () =>{
 
   validarSesion();
   obtenerProductos();
   capturarEventos();
+  mostrarSaludoUsuario();
 
 }
 
