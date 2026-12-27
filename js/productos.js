@@ -1,7 +1,11 @@
 
 let productosGlobal = [];
 const contenedorProductos = document.getElementById("contenedor-productos");
-const URL_BASE = "http://localhost:25565/api/products";
+// const URL_BASE = "http://localhost:25565/api/products";
+
+const URL_BASE = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+  ? 'http://localhost:25565/api/products' 
+  : 'https://tp-programacioniii.onrender.com/api/products'; 
 
 const carrito = JSON.parse( localStorage.getItem("carrito")) || [];
 const btnCarrito = document.querySelector(".nav-action-btn");
