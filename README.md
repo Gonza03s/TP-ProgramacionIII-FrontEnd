@@ -1,13 +1,12 @@
 # FarmaVida Autoservicio (Frontend)
 
-Aplicación web de autoservicio para farmacia orientada a una experiencia simple, rápida y responsive. Forma parte de un proyecto con arquitectura cliente-servidor, consumiendo una API backend del [repositorio principal del proyecto](https://github.com/Gonza03s/TP-ProgramacionIII) para la gestión de productos y registro de ventas.
+Aplicación web de autoservicio para farmacia con arquitectura cliente-servidor, consumiendo una API backend del [repositorio principal del proyecto](https://github.com/Gonza03s/TP-ProgramacionIII) para la gestión de productos y registro de ventas.
 
 > El backend está alojado en el plan gratuito de Render (y/o debe encontrarse encendido y disponible): si estuvo inactivo o recién se inicia, la primera petición o carga de datos puede tardar entre 30 y 60 segundos.
 
 <p align="center">
-   <img width="830" alt="Pantalla de ingreso de FarmaVida Autoservicio" src="https://github.com/user-attachments/assets/a6da6397-bdcd-4e97-b7da-7fc180e0e2a5" />
+   <img width="830"  alt="Pantalla de ingreso de FarmaVida Autoservicio" src="https://github.com/user-attachments/assets/e7507182-1c0c-4f0f-ae07-ec7c27418d3a" />
 </p>
-
 
 ## Funcionalidades principales
 
