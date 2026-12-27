@@ -1,3 +1,8 @@
+const URL_BASE = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+  ? 'http://localhost:25565' 
+  : 'https://tp-programacioniii.onrender.com'; 
+
+  // const URL_BASE = "http://localhost:25565";
 const cuerpoTabla = document.getElementById("cuerpo-tabla");
 const MontoHtml = document.getElementById("montoTotal");
 
@@ -7,7 +12,6 @@ const btnVaciarCarrito = document.getElementById("btn-vaciar-carrito");
 
 let nombreUsuario = sessionStorage.getItem("nombreUsuario");
 let carrito = JSON.parse(localStorage.getItem("carrito")) || []; 
-const URL_BASE = "http://localhost:25565";
 
 const modal = document.getElementById("modal");
 const modalTitulo = document.getElementById("modal-titulo");
