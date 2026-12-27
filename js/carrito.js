@@ -334,7 +334,7 @@ const registrarVenta = async (precioTotal, idProductos)=>{
             sessionStorage.removeItem("nombreUsuario");
             localStorage.removeItem("carrito");
             
-            mostrarAviso("Venta Registrada",`${result.message} Registrada exitosamente`,duracionAviso);
+            mostrarAviso("Venta Registrada",`${result.message}`,duracionAviso);
             
             await esperar(duracionAviso);
             window.location.href = "../index.html";
